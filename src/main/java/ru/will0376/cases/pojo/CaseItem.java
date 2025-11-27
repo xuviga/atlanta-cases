@@ -1,21 +1,21 @@
 package ru.will0376.cases.pojo;
 
-import net.minecraft.item.ItemStack;
+import net.minecraft.world.item.ItemStack;
 
 public class CaseItem {
-	private ItemStack item;
-	private int rarity;
+    private ItemStack item;
+    private int rarity;
 
-	public CaseItem(ItemStack item, int rarity) {
-		this.item = item;
-		this.rarity = rarity;
-	}
+    public CaseItem(ItemStack item, int rarity) {
+        this.item = item;
+        this.rarity = rarity;
+    }
 
-	public ItemStack getItemStack() {
-		return this.item;
-	}
+    public ItemStack getItemStack() {
+        return this.item;
+    }
 
-	public int getRarity() {
-		return this.rarity;
-	}
+    public int getRarity() {
+        return this.rarity;
+    }
 }

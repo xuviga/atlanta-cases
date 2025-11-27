@@ -1,31 +1,46 @@
 package ru.will0376.cases.server.json;
 
 import com.google.gson.*;
-import net.minecraft.init.Items;
-import net.minecraft.item.Item;
-import net.minecraft.item.ItemStack;
-import ru.justagod.cutter.GradleSide;
-import ru.justagod.cutter.GradleSideOnly;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 
 import java.lang.reflect.Type;
 
-@GradleSideOnly(GradleSide.SERVER)
 public class MaterialData implements JsonSerializer<ItemStack>, JsonDeserializer<ItemStack> {
-	@Override
-	public ItemStack deserialize(JsonElement json, Type typeOfT, JsonDeserializationContext context) throws JsonParseException {
-		JsonObject object = json.getAsJsonObject();
-		Item item = object.has("item") ? Item.getByNameOrId(object.get("item").getAsString()) : Items.AIR;
-		int meta = object.has("meta") ? object.get("meta").getAsInt() : 0;
-		if (item == null || item == Items.AIR)
-			System.err.println("Check config! Item not found");
-		return new ItemStack(item, 1, meta);
-	}
+    @Override
+    public ItemStack deserialize(JsonElement json, Type typeOfT, JsonDeserializationContext context) 
+            throws JsonParseException {
+        JsonObject object = json.getAsJsonObject();
+        
+        Item item = Items.AIR;
+        if (object.has("item")) {
+            String itemName = object.get("item").getAsString();
+            ResourceLocation resourceLocation = ResourceLocation.tryParse(itemName);
+            if (resourceLocation != null) {
+                item = BuiltInRegistries.ITEM.get(resourceLocation);
+            }
+        }
+        
+        // Meta is ignored in modern versions - variants are separate items now
+        // int meta = object.has("meta") ? object.get("meta").getAsInt() : 0;
+        
+        if (item == Items.AIR) {
+            System.err.println("Check config! Item not found: " + 
+                (object.has("item") ? object.get("item").getAsString() : "unknown"));
+        }
+        
+        return new ItemStack(item, 1);
+    }
 
-	@Override
-	public JsonElement serialize(ItemStack src, Type typeOfSrc, JsonSerializationContext context) {
-		final JsonObject object = new JsonObject();
-		object.add("item", context.serialize(src.getItem().getRegistryName()));
-		object.addProperty("meta", src.getMetadata());
-		return object;
-	}
+    @Override
+    public JsonElement serialize(ItemStack src, Type typeOfSrc, JsonSerializationContext context) {
+        final JsonObject object = new JsonObject();
+        ResourceLocation itemId = BuiltInRegistries.ITEM.getKey(src.getItem());
+        object.addProperty("item", itemId.toString());
+        object.addProperty("meta", 0); // Keep for backwards compatibility
+        return object;
+    }
 }

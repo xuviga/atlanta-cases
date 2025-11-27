@@ -1,0 +1,27 @@
+modLoader="javafml"
+loaderVersion="[52,)"
+license="All Rights Reserved"
+
+[[mods]]
+modId="cases"
+version="3.0.0"
+displayName="Cases"
+description='''
+A Minecraft mod for loot cases system.
+'''
+authors="XuViGaN"
+credits="will0376"
+
+[[dependencies.cases]]
+    modId="forge"
+    mandatory=true
+    versionRange="[52,)"
+    ordering="NONE"
+    side="BOTH"
+
+[[dependencies.cases]]
+    modId="minecraft"
+    mandatory=true
+    versionRange="[1.21,1.22)"
+    ordering="NONE"
+    side="BOTH"

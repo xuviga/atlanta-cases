@@ -1,68 +1,67 @@
 package ru.will0376.cases.network;
 
-import io.netty.buffer.ByteBuf;
 import net.minecraft.client.Minecraft;
-import net.minecraftforge.fml.common.network.ByteBufUtils;
-import net.minecraftforge.fml.common.network.simpleimpl.IMessage;
-import net.minecraftforge.fml.common.network.simpleimpl.IMessageHandler;
-import net.minecraftforge.fml.common.network.simpleimpl.MessageContext;
+import net.minecraft.network.FriendlyByteBuf;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.api.distmarker.OnlyIn;
+import net.minecraftforge.event.network.CustomPayloadEvent;
 import ru.will0376.cases.gui.GuiCaseView;
 import ru.will0376.cases.gui.GuiCasesShop;
 
-public class CasesMainPacket implements IMessage {
-	String text;
-
-	public CasesMainPacket() {
-	}
-
-	public CasesMainPacket(String text) {
-		this.text = text;
-	}
-
-	public void fromBytes(ByteBuf buf) {
-		this.text = ByteBufUtils.readUTF8String(buf);
-	}
-
-	public void toBytes(ByteBuf buf) {
-		ByteBufUtils.writeUTF8String(buf, this.text);
-	}
-
-	public static class Handler implements IMessageHandler<CasesMainPacket, IMessage> {
-		public IMessage onMessage(CasesMainPacket message, MessageContext ctx) {
-			if(FMLCommonHandler.instance().getSide().isClient()){logic(message, ctx);};
-			return null;
-		}
-		@SideOnly(Side.CLIENT)
-		public void logic(CasesMainPacket message, MessageContext ctx) {
-			if (message.text.equals("Clear")) {
-				Recieve.CASES_LIST = "";
-				Recieve.CURRENT_CASE_ITEMS_LIST = "";
-				Recieve.WON_ITEM = "";
-			}
-
-			if (message.text.equals("ClearLast")) {
-				Recieve.CURRENT_CASE_ITEMS_LIST = "";
-			}
-
-			if (message.text.equals("Open")) {
-				Minecraft.getMinecraft().addScheduledTask(() -> Minecraft.getMinecraft().displayGuiScreen(new GuiCasesShop()));
-			}
-
-			String[] args = message.text.split(",");
-			if (args[0].equals("View")) {
-				Minecraft.getMinecraft().addScheduledTask(() -> Minecraft.getMinecraft().displayGuiScreen(new GuiCaseView(args[1])));
-			}
-
-			if (args[0].equals("SetWon")) {
-				Recieve.WON_ITEM = args[1] + "," + args[2] + "," + args[3] + "," + args[4];
-			}
-
-			if (message.text.equals("RollCase")) {
-				Recieve.isRolling = true;
-			}
-			if (message.text.equals("CloseGui")) {
-				Minecraft.getMinecraft().addScheduledTask(() -> Minecraft.getMinecraft().displayGuiScreen(null));
-			}
-		}
-	}
+public class CasesMainPacket {
+    private final String text;
+    
+    public CasesMainPacket(String text) {
+        this.text = text;
+    }
+    
+    public static void encode(CasesMainPacket msg, FriendlyByteBuf buf) {
+        buf.writeUtf(msg.text);
+    }
+    
+    public static CasesMainPacket decode(FriendlyByteBuf buf) {
+        return new CasesMainPacket(buf.readUtf());
+    }
+    
+    public static void handle(CasesMainPacket msg, CustomPayloadEvent.Context ctx) {
+        ctx.enqueueWork(() -> handlePacket(msg));
+        ctx.setPacketHandled(true);
+    }
+    
+    @OnlyIn(Dist.CLIENT)
+    private static void handlePacket(CasesMainPacket message) {
+        if (message.text.equals("Clear")) {
+            Recieve.CASES_LIST = "";
+            Recieve.CURRENT_CASE_ITEMS_LIST = "";
+            Recieve.WON_ITEM = "";
+        }
+        
+        if (message.text.equals("ClearLast")) {
+            Recieve.CURRENT_CASE_ITEMS_LIST = "";
+        }
+        
+        if (message.text.equals("Open")) {
+            Minecraft.getInstance().execute(() -> 
+                Minecraft.getInstance().setScreen(new GuiCasesShop()));
+        }
+        
+        String[] args = message.text.split(",");
+        if (args[0].equals("View")) {
+            Minecraft.getInstance().execute(() -> 
+                Minecraft.getInstance().setScreen(new GuiCaseView(args[1])));
+        }
+        
+        if (args[0].equals("SetWon")) {
+            Recieve.WON_ITEM = args[1] + "," + args[2] + "," + args[3] + "," + args[4];
+        }
+        
+        if (message.text.equals("RollCase")) {
+            Recieve.isRolling = true;
+        }
+        
+        if (message.text.equals("CloseGui")) {
+            Minecraft.getInstance().execute(() -> 
+                Minecraft.getInstance().setScreen(null));
+        }
+    }
 }
