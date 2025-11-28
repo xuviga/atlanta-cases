@@ -6,13 +6,11 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
-import ru.will0376.cases.model.ModelGuiCase;
 
 @OnlyIn(Dist.CLIENT)
 public class GuiCaseWon extends MPGui {
     float animation = 0.0F;
     float mainAnimation = 25.0F;
-    ModelGuiCase model = new ModelGuiCase();
     private int itemsCount;
     private ItemStack itemStack;
     private int quality;
@@ -47,12 +45,23 @@ public class GuiCaseWon extends MPGui {
         
         this.drawScaledString("Продолжить", guiX + 102, guiY + 113, 0.76F, MPGui.TextPosition.CENTER);
         
-        // Draw item
-        graphics.renderItem(itemStack, this.width / 2 - 8, this.height / 2 - 8);
+        // Draw 3D animated item
+        ru.will0376.cases.client.RenderHelper.render3DItem(
+            graphics, itemStack, 
+            this.width / 2, this.height / 2 - 20,
+            2.5F,  // Larger scale
+            8.0F,  // Slight tilt
+            this.animation + 90.0F,  // Rotation
+            180.0F  // Flip
+        );
+        
+        // Draw item count
         if (itemsCount > 1) {
-            graphics.renderItemDecorations(minecraft.font, itemStack, this.width / 2 - 8, this.height / 2 - 8);
+            graphics.drawString(minecraft.font, "x" + itemsCount, 
+                this.width / 2 + 20, this.height / 2 + 10, 0xFFFFFF);
         }
         
+        // Update animation
         if (this.animation >= 360.0F) {
             this.animation = 0.0F;
         }

@@ -20,6 +20,7 @@ public class GuiCaseView extends MPGui {
     float rollMove = 0.0F;
     int counter = 0;
     float gridAnim = 0.0F;
+    float animation = 0.0F;
     private final String caseName;
     private boolean isWon = false;
     private List<CaseItem> ROLLING_ITEMS = null;
@@ -185,7 +186,6 @@ public class GuiCaseView extends MPGui {
     }
 
     private void drawWonScreen(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-        // Simplified won screen
         int panX = 205;
         int panY = 105;
         int guiX = this.width / 2 - panX / 2;
@@ -207,10 +207,28 @@ public class GuiCaseView extends MPGui {
         
         this.drawScaledString(Strings.continueOK, guiX + 102, guiY + 113, 0.76F, MPGui.TextPosition.CENTER);
         
-        // Draw item
-        graphics.renderItem(itemStack, this.width / 2 - 8, this.height / 2 - 8);
+        // Draw 3D animated item
+        float animationAngle = this.animation;
+        ru.will0376.cases.client.RenderHelper.render3DItem(
+            graphics, itemStack, 
+            this.width / 2, this.height / 2 - 20,
+            2.5F,  // Larger scale
+            8.0F,  // Slight tilt
+            animationAngle + 90.0F,  // Rotation
+            180.0F  // Flip
+        );
+        
+        // Draw item count
         if (itemsCount > 1) {
-            graphics.renderItemDecorations(minecraft.font, itemStack, this.width / 2 - 8, this.height / 2 - 8);
+            graphics.drawString(minecraft.font, "x" + itemsCount, 
+                this.width / 2 + 20, this.height / 2 + 10, 0xFFFFFF);
+        }
+        
+        // Update animation
+        if (this.animation >= 360.0F) {
+            this.animation = 0.0F;
+        } else {
+            this.animation += delta;
         }
     }
 }

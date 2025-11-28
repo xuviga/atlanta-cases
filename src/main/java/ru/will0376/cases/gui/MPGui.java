@@ -10,7 +10,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 import ru.will0376.cases.Rolling;
-import ru.will0376.cases.model.ModelItemCase;
 
 import javax.imageio.ImageIO;
 import java.io.IOException;
@@ -22,7 +21,6 @@ import java.util.Map;
 public class MPGui extends Screen {
     private static Map<String, ResourceLocation> images = new HashMap<>();
     protected boolean isClicked = false;
-    ModelItemCase modelItemCase = new ModelItemCase();
     float delta = 0.0F;
     long lastTime = System.nanoTime();
     private int MX = 0;
@@ -72,9 +70,18 @@ public class MPGui extends Screen {
         return MX >= xx && MX < xx1 + xx && MY >= yy && MY < yy1 + yy && this.isClicked;
     }
 
-    protected void draw3DCase(int x, int y, String texture, float rotation) {
-        // Simplified 3D rendering - would need proper model rendering for full functionality
-        // This is a placeholder that will work for compilation
+    protected void draw3DCase(int x, int y, String textureName, float rotation) {
+        // Use the modern rendering helper
+        ResourceLocation texture = getCaseTexture(textureName);
+        if (texture != null && guiGraphics != null) {
+            ru.will0376.cases.client.RenderHelper.renderCaseModel(
+                guiGraphics, x, y, rotation, texture);
+        }
+    }
+    
+    private ResourceLocation getCaseTexture(String textureName) {
+        // For now, use a default texture. In production, this would load from URL or cache
+        return ResourceLocation.fromNamespaceAndPath("cases", "textures/gui/caseshoptexture.png");
     }
 
     @Override
@@ -92,9 +99,15 @@ public class MPGui extends Screen {
     }
 
     protected void draw3DGuiItem(ItemStack itemStack, float x, float y, float scale) {
-        if (guiGraphics == null) return;
-        // Simplified item rendering
-        guiGraphics.renderItem(itemStack, (int)x, (int)y);
+        if (guiGraphics == null || itemStack.isEmpty()) return;
+        
+        // Use 3D rendering with rotation for better visual effect
+        ru.will0376.cases.client.RenderHelper.render3DItem(
+            guiGraphics, itemStack, (int)x, (int)y, scale,
+            -11.0F,  // Slight tilt down
+            160.0F,  // Rotation around Y axis
+            180.0F   // Flip upside down then back
+        );
     }
 
     @Override

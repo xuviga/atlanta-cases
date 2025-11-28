@@ -12,7 +12,7 @@ public class ClientSetup {
     
     public static KeyMapping keyOpenCases;
     
-    public static void registerKeyBindings() {
+    public static void initKeyBindings() {
         keyOpenCases = new KeyMapping(
             "key.cases.open_menu",
             KeyConflictContext.IN_GAME,
@@ -20,6 +20,12 @@ public class ClientSetup {
             GLFW.GLFW_KEY_F8,
             "key.categories.cases"
         );
+    }
+    
+    public static void registerKeyBindings() {
+        if (keyOpenCases == null) {
+            initKeyBindings();
+        }
     }
     
 }

@@ -141,6 +141,9 @@ Writing Output: /workspace/build/reobfJar/output.jar
   META-INF/mods.toml
   assets/
   assets/cases/
+  assets/cases/lang/
+  assets/cases/lang/en_us.json
+  assets/cases/lang/ru_ru.json
   assets/cases/sounds.json
   assets/cases/sounds/
   assets/cases/sounds/rolling.ogg
@@ -166,6 +169,10 @@ Writing Output: /workspace/build/reobfJar/output.jar
   ru/will0376/cases/Events.class
   ru/will0376/cases/Rolling.class
   ru/will0376/cases/Strings.class
+  ru/will0376/cases/client/
+  ru/will0376/cases/client/ModModelLayers.class
+  ru/will0376/cases/client/ModelRegistry.class
+  ru/will0376/cases/client/RenderHelper.class
   ru/will0376/cases/gui/
   ru/will0376/cases/gui/GuiCaseView.class
   ru/will0376/cases/gui/GuiCaseWon.class

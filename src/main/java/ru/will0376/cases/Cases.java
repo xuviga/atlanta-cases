@@ -40,10 +40,8 @@ public class Cases {
     }
     
     private void registerKeyBindings(net.minecraftforge.client.event.RegisterKeyMappingsEvent event) {
-        if (event.getClass().getSimpleName().equals("RegisterKeyMappingsEvent")) {
-            ClientSetup.registerKeyBindings();
-            event.register(ClientSetup.keyOpenCases);
-        }
+        ClientSetup.initKeyBindings();
+        event.register(ClientSetup.keyOpenCases);
     }
     
     private void commonSetup(final FMLCommonSetupEvent event) {
