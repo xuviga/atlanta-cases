@@ -1,166 +1,147 @@
 package ru.will0376.cases.gui;
 
-import com.google.common.collect.Maps;
-import net.minecraft.client.gui.GuiScreen;
-import net.minecraft.client.renderer.RenderHelper;
-import net.minecraft.client.renderer.texture.DynamicTexture;
-import net.minecraft.entity.item.EntityItem;
-import net.minecraft.item.ItemStack;
-import org.lwjgl.opengl.GL11;
+import com.mojang.blaze3d.systems.RenderSystem;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.ItemStack;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.api.distmarker.OnlyIn;
 import ru.will0376.cases.Rolling;
-import ru.will0376.cases.model.ModelItemCase;
 
 import javax.imageio.ImageIO;
 import java.io.IOException;
 import java.net.URL;
+import java.util.HashMap;
 import java.util.Map;
 
-public class MPGui extends GuiScreen {
-   private static Map images = Maps.newHashMap();
-   final double tc = 60.0D;
-   protected boolean isClicked = false;
-   ModelItemCase modelItemCase = new ModelItemCase();
-   float delta = 0.0F;
-   long lastTime = System.nanoTime();
-   private int MX = 0;
-   private int MY = 0;
+@OnlyIn(Dist.CLIENT)
+public class MPGui extends Screen {
+    private static Map<String, ResourceLocation> images = new HashMap<>();
+    protected boolean isClicked = false;
+    float delta = 0.0F;
+    long lastTime = System.nanoTime();
+    private int MX = 0;
+    private int MY = 0;
+    protected GuiGraphics guiGraphics;
 
-   public static void bindTexture(String name) {
-      if (images.get(name) != null) {
-         GL11.glBindTexture(3553, ((DynamicTexture) images.get(name)).getGlTextureId());
-      }
+    protected MPGui() {
+        super(Component.empty());
+    }
 
-   }
+    @Override
+    public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+        this.guiGraphics = graphics;
+        this.MX = mouseX;
+        this.MY = mouseY;
+        
+        double ns = 1.6666666666666666E7D;
+        long now = System.nanoTime();
+        this.delta = (float) ((double) (now - this.lastTime) / ns);
+        this.lastTime = now;
+        
+        super.render(graphics, mouseX, mouseY, partialTick);
+    }
 
-   protected void drawScaledString(String text, float x, float y, float scale, TextPosition textPosition) {
-      GL11.glPushMatrix();
-      GL11.glTranslatef(x, y, 0.0F);
-      GL11.glScalef(scale, scale, 0.0F);
-      if (textPosition == TextPosition.CENTER) {
-         this.drawCenteredString(super.mc.fontRenderer, text, 0, 0, 16777215);
-      } else if (textPosition == TextPosition.LEFT) {
-         this.drawString(super.mc.fontRenderer, text, 0, 0, 16777215);
-      } else if (textPosition == TextPosition.RIGHT) {
-         this.drawString(super.mc.fontRenderer, text, -super.fontRenderer.getStringWidth(text), 0, 16777215);
-      }
+    protected void drawScaledString(String text, float x, float y, float scale, TextPosition textPosition) {
+        if (guiGraphics == null) return;
+        
+        // Modern rendering uses GuiGraphics which handles transformations differently
+        // This is a simplified version
+        int posX = (int) x;
+        int posY = (int) y;
+        
+        if (textPosition == TextPosition.CENTER) {
+            posX -= minecraft.font.width(text) / 2;
+        } else if (textPosition == TextPosition.RIGHT) {
+            posX -= minecraft.font.width(text);
+        }
+        
+        guiGraphics.drawString(minecraft.font, text, posX, posY, 0xFFFFFF);
+    }
 
-      GL11.glPopMatrix();
-   }
+    public boolean isHover(int xx, int yy, int xx1, int yy1) {
+        return MX >= xx && MX < xx1 + xx && MY >= yy && MY < yy1 + yy;
+    }
 
-   protected void drawCompleteImage(int posX, int posY, int width, int height) {
-      GL11.glPushMatrix();
-      GL11.glTranslatef((float) posX, (float) posY, 0.0F);
-      GL11.glBegin(7);
-      GL11.glTexCoord2f(0.0F, 0.0F);
-      GL11.glVertex3f(0.0F, 0.0F, 0.0F);
-      GL11.glTexCoord2f(0.0F, 1.0F);
-      GL11.glVertex3f(0.0F, (float) height, 0.0F);
-      GL11.glTexCoord2f(1.0F, 1.0F);
-      GL11.glVertex3f((float) width, (float) height, 0.0F);
-      GL11.glTexCoord2f(1.0F, 0.0F);
-      GL11.glVertex3f((float) width, 0.0F, 0.0F);
-      GL11.glEnd();
-      GL11.glPopMatrix();
-   }
+    public boolean isClicked(int xx, int yy, int xx1, int yy1) {
+        return MX >= xx && MX < xx1 + xx && MY >= yy && MY < yy1 + yy && this.isClicked;
+    }
 
-   public boolean isHover(int xx, int yy, int xx1, int yy1) {
-      int mouseX = this.MX;
-      int mouseY = this.MY;
-      return mouseX >= xx && mouseX < xx1 + xx && mouseY >= yy && mouseY < yy1 + yy;
-   }
+    protected void draw3DCase(int x, int y, String textureName, float rotation) {
+        // Use the modern rendering helper
+        ResourceLocation texture = getCaseTexture(textureName);
+        if (texture != null && guiGraphics != null) {
+            ru.will0376.cases.client.RenderHelper.renderCaseModel(
+                guiGraphics, x, y, rotation, texture);
+        }
+    }
+    
+    private ResourceLocation getCaseTexture(String textureName) {
+        // For now, use a default texture. In production, this would load from URL or cache
+        return ResourceLocation.fromNamespaceAndPath("cases", "textures/gui/caseshoptexture.png");
+    }
 
-   public boolean isClicked(int xx, int yy, int xx1, int yy1) {
-      int mouseX = this.MX;
-      int mouseY = this.MY;
-      return mouseX >= xx && mouseX < xx1 + xx && mouseY >= yy && mouseY < yy1 + yy && this.isClicked;
-   }
+    @Override
+    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        this.isClicked = true;
+        new Thread(() -> {
+            try {
+                Thread.sleep(100);
+            } catch (InterruptedException e) {
+                e.printStackTrace();
+            }
+            this.isClicked = false;
+        }).start();
+        return super.mouseClicked(mouseX, mouseY, button);
+    }
 
-   protected void draw3DCase(int x, int y, String texture, float rotation) {
-      GL11.glPushMatrix();
-      bindTexture(texture);
-      GL11.glTranslatef((float) (x + 27), (float) (y - 12), 44.0F);
-      GL11.glScalef(20.0F, 20.0F, 20.0F);
-      GL11.glRotatef(-8.0F, 1.0F, 0.0F, 0.0F);
-      GL11.glRotatef(rotation, 0.0F, 1.0F, 0.0F);
-      GL11.glDisable(2884);
-      this.modelItemCase.renderModel(0.0625F);
-      GL11.glPopMatrix();
-   }
+    protected void draw3DGuiItem(ItemStack itemStack, float x, float y, float scale) {
+        if (guiGraphics == null || itemStack.isEmpty()) return;
+        
+        // Use 3D rendering with rotation for better visual effect
+        ru.will0376.cases.client.RenderHelper.render3DItem(
+            guiGraphics, itemStack, (int)x, (int)y, scale,
+            -11.0F,  // Slight tilt down
+            160.0F,  // Rotation around Y axis
+            180.0F   // Flip upside down then back
+        );
+    }
 
-   protected void mouseClicked(int x, int y, int b) throws IOException {
-      super.mouseClicked(x, y, b);
-      this.isClicked = true;
-      Timing timing = new Timing(100);
-      timing.start();
-   }
+    @Override
+    public boolean isPauseScreen() {
+        return false;
+    }
 
-   public void drawScreen(int x, int y, float ticks) {
-      this.MX = x;
-      this.MY = y;
-      double ns = 1.6666666666666666E7D;
-      long now = System.nanoTime();
-      this.delta = (float) ((double) (now - this.lastTime) / ns);
-      this.lastTime = now;
-   }
+    protected void playSound(String name) {
+        if (minecraft != null && minecraft.player != null && Rolling.ROLLING_SOUND != null) {
+            minecraft.player.playSound(Rolling.ROLLING_SOUND, 1.0F, 1.0F);
+        }
+    }
 
-   protected void draw3DGuiItem(ItemStack itemStack, float x, float y, float scale) {
-      ItemStack is = itemStack.copy();
-      is.setCount(1);
-      itemStack.setItemDamage(itemStack.getMetadata());
-      EntityItem entityItem = new EntityItem(super.mc.world, 0.0D, 0.0D, 0.0D, is);
-      entityItem.hoverStart = 0.0F;
-      GL11.glPushMatrix();
-      GL11.glDisable(2884);
-      RenderHelper.enableGUIStandardItemLighting();
-      GL11.glTranslatef(x, y, 4.0F);
-      GL11.glRotatef(-11.0F, 1.0F, 0.0F, 0.0F);
-      GL11.glRotatef(160.0F, 0.0F, 1.0F, 0.0F);
-      GL11.glRotatef(180.0F, 1.0F, 0.0F, 0.0F);
-      GL11.glScalef(scale, scale, scale);
-      mc.getRenderManager().renderEntity(entityItem, 0.0D, 0.0D, 0.0D, 0.2F, 0.2F, false);
-      RenderHelper.disableStandardItemLighting();
-      GL11.glPopMatrix();
-   }
+    public void addTex(String name, String imageUrl) {
+        // In modern Minecraft, dynamic texture loading works differently
+        // This is a placeholder - would need proper implementation
+        try {
+            // Load texture asynchronously
+            new Thread(() -> {
+                try {
+                    ImageIO.read(new URL(imageUrl));
+                    // Store reference
+                } catch (IOException e) {
+                    e.printStackTrace();
+                }
+            }).start();
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
 
-   public boolean doesGuiPauseGame() {
-      return false;
-   }
-
-   protected void playSound(String name) {
-      super.mc.player.playSound(Rolling.test, 1.0F, 1.0F);
-   }
-
-   public void addTex(String name, String image) {
-      try {
-         images.put(name, new DynamicTexture(ImageIO.read(new URL(image))));
-      } catch (IOException var4) {
-         var4.printStackTrace();
-      }
-
-   }
-
-   enum TextPosition {
-      LEFT,
-      CENTER,
-      RIGHT
-   }
-
-   class Timing extends Thread {
-      private int timer;
-
-      public Timing(int timer) {
-         this.timer = timer;
-      }
-
-      public void run() {
-         try {
-            Thread.sleep(this.timer);
-         } catch (InterruptedException var2) {
-            var2.printStackTrace();
-         }
-
-         MPGui.this.isClicked = false;
-         this.stop();
-      }
-   }
+    enum TextPosition {
+        LEFT,
+        CENTER,
+        RIGHT
+    }
 }

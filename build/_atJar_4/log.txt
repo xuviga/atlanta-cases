@@ -1,0 +1,7 @@
+Java Launcher: /usr/lib/jvm/java-21-openjdk-amd64/bin/java
+Arguments: '--inJar, /home/ubuntu/.gradle/caches/forge_gradle/minecraft_user_repo/net/minecraftforge/forge/1.21.1-52.0.28/forge-1.21.1-52.0.28-injected.jar, --outJar, /home/ubuntu/.gradle/caches/forge_gradle/minecraft_user_repo/net/minecraftforge/forge/1.21.1-52.0.28_mapped_official_1.21.1/forge-1.21.1-52.0.28_mapped_official_1.21.1.jar, --logFile, accesstransform.log, --atFile, /workspace/build/_atJar_4/parent_at.cfg'
+Classpath:
+ - /home/ubuntu/.gradle/caches/forge_gradle/maven_downloader/net/minecraftforge/accesstransformers/8.2.1/accesstransformers-8.2.1-fatjar.jar
+Working directory: /workspace/build/_atJar_4
+Main class: net.minecraftforge.accesstransformer.TransformerProcessor
+====================================

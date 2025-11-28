@@ -1,107 +1,99 @@
 package ru.will0376.cases.gui;
 
-import net.minecraft.client.gui.ScaledResolution;
-import net.minecraft.util.ResourceLocation;
-import org.lwjgl.input.Mouse;
-import org.lwjgl.opengl.GL11;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.api.distmarker.OnlyIn;
 import ru.will0376.cases.Strings;
 import ru.will0376.cases.network.PacketsDecoder;
 import ru.will0376.cases.pojo.Case;
 
-import java.io.IOException;
+import java.util.List;
 
+@OnlyIn(Dist.CLIENT)
 public class GuiCasesShop extends MPGui {
-   int move = 0;
-   int maxMove = 0;
+    int move = 0;
+    int maxMove = 0;
 
-   public void drawScreen(int x, int y, float ticks) {
-      super.drawScreen(x, y, ticks);
-      ScaledResolution scaled = new ScaledResolution(super.mc);
-      int factor = scaled.getScaleFactor();
-      int guiX = super.width / 2 - 127;
-      int guiY = super.height / 2 - 113;
-      super.mc.renderEngine.bindTexture(new ResourceLocation("cases:textures/gui/CaseShopTexture.png"));
-      this.drawTexturedModalRect(guiX, guiY, 0, 0, 256, 255);
-      int itemsCount = PacketsDecoder.getCases().size();
-      byte colsCount = 3;
-      int rowsCount = Math.round((float) itemsCount / (float) colsCount + 0.2F);
-      GL11.glPushMatrix();
-      GL11.glEnable(3089);
-      GL11.glScissor(guiX * factor, super.height * factor - (guiY - 2) * factor - 220 * factor, 247 * factor, 209 * factor);
-      this.maxMove = rowsCount * 80 - 208;
-      if (this.move >= 0) {
-         this.move = 0;
-      }
-
-      if (rowsCount > 3) {
-         if (this.move <= -this.maxMove) {
-            this.move = -this.maxMove;
-         }
-      } else {
-         this.move = 0;
-      }
-
-      int counter = 0;
-
-      for (int gnomik = 0; gnomik < rowsCount; ++gnomik) {
-         for (int j = 0; j < colsCount; ++j) {
-            if (counter < itemsCount) {
-               super.mc.renderEngine.bindTexture(new ResourceLocation("cases", "textures/gui/caseshoptexturel.png"));
-               this.drawTexturedModalRect(guiX + 10 + j * 78, guiY + 10 + 80 * gnomik + this.move, 0, 0, 76, 78);
-               if (!this.isHover(guiX + 11 + j * 78, guiY + 73 + 80 * gnomik + this.move, 74, 14)) {
-                  this.drawTexturedModalRect(guiX + 11 + j * 78, guiY + 73 + 80 * gnomik + this.move, 0, 78, 74, 14);
-               } else {
-                  this.drawTexturedModalRect(guiX + 11 + j * 78, guiY + 73 + 80 * gnomik + this.move, 0, 92, 74, 14);
-               }
-
-               if (this.isClicked(guiX + 11 + j * 78, guiY + 73 + 80 * gnomik + this.move, 74, 14)) {
-                  super.mc.player.sendChatMessage("/jcases view " + ((Case) PacketsDecoder.getCases().get(counter)).getName());
-                  super.isClicked = false;
-               }
-
-               this.drawScaledString(((Case) PacketsDecoder.getCases().get(counter)).getName(), (float) (guiX + 12 + j * 78), (float) (guiY + 14 + 80 * gnomik + this.move), 0.85F, MPGui.TextPosition.LEFT);
-               this.drawScaledString(Strings.available + ((Case) PacketsDecoder.getCases().get(counter)).getAvailable(), (float) (guiX + 12 + j * 78), (float) (guiY + 63 + 80 * gnomik + this.move), 0.85F, MPGui.TextPosition.LEFT);
-               this.drawScaledString(Strings.view, (float) (guiX + 47 + j * 78), (float) (guiY + 76 + 80 * gnomik + this.move), 0.8F, MPGui.TextPosition.CENTER);
-               this.draw3DCase(guiX + 21 + j * 78, guiY + 32 + 80 * gnomik + this.move, "case" + ((Case) PacketsDecoder.getCases().get(counter)).getName(), 160.0F);
-
-               ++counter;
+    @Override
+    public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+        super.render(graphics, mouseX, mouseY, partialTick);
+        renderBackground(graphics, mouseX, mouseY, partialTick);
+        
+        int guiX = this.width / 2 - 127;
+        int guiY = this.height / 2 - 113;
+        
+        // Draw main GUI texture
+        ResourceLocation texture = ResourceLocation.fromNamespaceAndPath("cases", "textures/gui/caseshoptexture.png");
+        graphics.blit(texture, guiX, guiY, 0, 0, 256, 255);
+        
+        List<Case> cases = PacketsDecoder.getCases();
+        int itemsCount = cases.size();
+        byte colsCount = 3;
+        int rowsCount = (int) Math.ceil((float) itemsCount / (float) colsCount);
+        
+        this.maxMove = rowsCount * 80 - 208;
+        if (this.move >= 0) {
+            this.move = 0;
+        }
+        
+        if (rowsCount > 3) {
+            if (this.move <= -this.maxMove) {
+                this.move = -this.maxMove;
             }
-         }
-      }
+        } else {
+            this.move = 0;
+        }
+        
+        int counter = 0;
+        
+        for (int row = 0; row < rowsCount; ++row) {
+            for (int col = 0; col < colsCount; ++col) {
+                if (counter < itemsCount) {
+                    int x = guiX + 10 + col * 78;
+                    int y = guiY + 10 + 80 * row + this.move;
+                    
+                    // Draw case slot
+                    ResourceLocation slotTexture = ResourceLocation.fromNamespaceAndPath("cases", "textures/gui/caseshoptexturel.png");
+                    graphics.blit(slotTexture, x, y, 0, 0, 76, 78);
+                    
+                    // Draw view button
+                    boolean hover = this.isHover(x + 1, y + 63, 74, 14);
+                    graphics.blit(slotTexture, x + 1, y + 63, 0, hover ? 92 : 78, 74, 14);
+                    
+                    if (this.isClicked(x + 1, y + 63, 74, 14)) {
+                        Case currentCase = cases.get(counter);
+                        minecraft.player.connection.sendCommand("jcases view " + currentCase.getName());
+                        super.isClicked = false;
+                    }
+                    
+                    Case currentCase = cases.get(counter);
+                    this.drawScaledString(currentCase.getName(), x + 2, y + 4, 0.85F, MPGui.TextPosition.LEFT);
+                    this.drawScaledString(Strings.available + currentCase.getAvailable(), x + 2, y + 53, 0.85F, MPGui.TextPosition.LEFT);
+                    this.drawScaledString(Strings.view, x + 37, y + 66, 0.8F, MPGui.TextPosition.CENTER);
+                    
+                    // Draw 3D case model (simplified)
+                    this.draw3DCase(x + 11, y + 22, "case" + currentCase.getName(), 160.0F);
+                    
+                    ++counter;
+                }
+            }
+        }
+    }
 
-      GL11.glDisable(3089);
-      GL11.glPopMatrix();
-      if (rowsCount > 3) {
-         super.mc.renderEngine.bindTexture(new ResourceLocation("cases", "textures/gui/caseshoptexturel.png"));
-         this.drawTexturedModalRect(357, 27, 79, 0, 3, 210);
-         this.drawTexturedModalRect(357, (int) (27.0F - (float) this.move * (190.0F / (float) this.maxMove)), 76, 0, 3, 20);
-         float var14 = (float) (190 / this.maxMove);
-         if (this.isClicked(357, 27, 3, 210)) {
-            super.isClicked = false;
-            this.move = -((int) ((float) (y - 27) / var14));
-         }
-      }
+    @Override
+    public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
+        this.move += (int)(scrollY * 4);
+        return super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
+    }
 
-   }
-
-   protected void mouseClickMove(int x, int y, int b, long l) {
-   }
-
-   protected void mouseReleased(int x, int y, int b) {
-   }
-
-   public void handleMouseInput() throws IOException {
-      super.handleMouseInput();
-      this.move += Mouse.getEventDWheel() / 120 * 4;
-   }
-
-   public void initGui() {
-      for (int i = 0; i < PacketsDecoder.getCases().size(); ++i) {
-         Case aCase = (Case) PacketsDecoder.getCases().get(i);
-         String id = "case" + aCase.getName();
-         String texture = aCase.getTexture();
-         this.addTex(id, texture);
-      }
-
-   }
+    @Override
+    public void init() {
+        for (Case aCase : PacketsDecoder.getCases()) {
+            String id = "case" + aCase.getName();
+            String texture = aCase.getTexture();
+            this.addTex(id, texture);
+        }
+    }
 }

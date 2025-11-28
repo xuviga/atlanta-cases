@@ -1,73 +1,84 @@
 package ru.will0376.cases;
 
-import net.minecraft.client.settings.KeyBinding;
-import net.minecraftforge.fml.client.registry.ClientRegistry;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.event.RegisterCommandsEvent;
+import net.minecraftforge.eventbus.api.IEventBus;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.fml.common.event.FMLInitializationEvent;
-import net.minecraftforge.fml.common.event.FMLPostInitializationEvent;
-import net.minecraftforge.fml.common.event.FMLPreInitializationEvent;
-import net.minecraftforge.fml.common.event.FMLServerStartingEvent;
-import net.minecraftforge.fml.common.network.simpleimpl.SimpleNetworkWrapper;
-import net.minecraftforge.fml.relauncher.Side;
-import org.lwjgl.input.Keyboard;
-import ru.justagod.cutter.GradleSide;
-import ru.justagod.cutter.GradleSideOnly;
-import ru.justagod.cutter.invoke.Invoke;
+import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
+import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
+import net.minecraftforge.network.ChannelBuilder;
+import net.minecraftforge.network.SimpleChannel;
 import ru.will0376.cases.network.CasesListPacket;
 import ru.will0376.cases.network.CasesMainPacket;
 import ru.will0376.cases.network.CasesViewPacket;
-import ru.will0376.cases.server.Comma;
+import ru.will0376.cases.server.CasesCommand;
 import ru.will0376.cases.server.JCases;
 
 import java.io.File;
 
-@Mod(
-		modid = Cases.MOD_ID,
-		name = Cases.MOD_NAME,
-		version = Cases.VERSION
-)
+@Mod(Cases.MOD_ID)
 public class Cases {
 
-	public static final String MOD_ID = "cases";
-	public static final String MOD_NAME = "Cases";
-	public static final String VERSION = "2.0";
-	@SideOnly(Side.CLIENT)
-	public static KeyBinding KeyTest;
-	public static SimpleNetworkWrapper network;
-	@Mod.Instance(MOD_ID)
-	public static Cases INSTANCE;
-
-	@Mod.EventHandler
-	public void preinit(FMLPreInitializationEvent event) {
-		network = new SimpleNetworkWrapper(MOD_ID);
-		network.registerMessage(CasesMainPacket.Handler.class, CasesMainPacket.class, 0, Side.CLIENT);
-		network.registerMessage(CasesListPacket.Handler.class, CasesListPacket.class, 1, Side.CLIENT);
-		network.registerMessage(CasesViewPacket.Handler.class, CasesViewPacket.class, 2, Side.CLIENT);
-		Invoke.server(() -> {
-			JCases.confPath = new File(event.getModConfigurationDirectory(), "cases");
-			JCases.confPath.mkdir();
-			JCases.initCases();
-			JCases.initPlayers();
-		});
-
-	}
-
-	@Mod.EventHandler
-	public void init(FMLInitializationEvent event) {
-
-	}
-
-	@Mod.EventHandler
-	public void postinit(FMLPostInitializationEvent event) {
-		if(event.getSide().isClient()){
-			KeyTest = new KeyBinding("Открыть меню кейсов", Keyboard.KEY_F8, "Кейсы");
-			ClientRegistry.registerKeyBinding(KeyTest);
-		}
-	}
-
-	@GradleSideOnly(GradleSide.SERVER)
-	@Mod.EventHandler
-	public void initServer(FMLServerStartingEvent event) {
-		event.registerServerCommand(new Comma());
-	}
+    public static final String MOD_ID = "cases";
+    public static final String MOD_NAME = "Cases";
+    public static final String VERSION = "3.0.0";
+    
+    public static final SimpleChannel NETWORK = ChannelBuilder.named(
+        ResourceLocation.fromNamespaceAndPath(MOD_ID, "main"))
+        .simpleChannel();
+    
+    public Cases(IEventBus modEventBus) {
+        modEventBus.addListener(this::commonSetup);
+        modEventBus.addListener(this::clientSetup);
+        modEventBus.addListener(this::registerKeyBindings);
+        
+        MinecraftForge.EVENT_BUS.register(this);
+        MinecraftForge.EVENT_BUS.register(new Events());
+    }
+    
+    private void registerKeyBindings(net.minecraftforge.client.event.RegisterKeyMappingsEvent event) {
+        ClientSetup.initKeyBindings();
+        event.register(ClientSetup.keyOpenCases);
+    }
+    
+    private void commonSetup(final FMLCommonSetupEvent event) {
+        event.enqueueWork(() -> {
+            NETWORK.messageBuilder(CasesMainPacket.class)
+                .encoder(CasesMainPacket::encode)
+                .decoder(CasesMainPacket::decode)
+                .consumerMainThread(CasesMainPacket::handle)
+                .add();
+            NETWORK.messageBuilder(CasesListPacket.class)
+                .encoder(CasesListPacket::encode)
+                .decoder(CasesListPacket::decode)
+                .consumerMainThread(CasesListPacket::handle)
+                .add();
+            NETWORK.messageBuilder(CasesViewPacket.class)
+                .encoder(CasesViewPacket::encode)
+                .decoder(CasesViewPacket::decode)
+                .consumerMainThread(CasesViewPacket::handle)
+                .add();
+                
+            // Initialize on server side
+            File configDir = new File("config");
+            JCases.confPath = new File(configDir, "cases");
+            JCases.confPath.mkdirs();
+            JCases.initCases();
+            JCases.initPlayers();
+        });
+    }
+    
+    private void clientSetup(final FMLClientSetupEvent event) {
+        event.enqueueWork(() -> {
+            ClientSetup.registerKeyBindings();
+        });
+    }
+    
+    @SubscribeEvent
+    public void onRegisterCommands(RegisterCommandsEvent event) {
+        CasesCommand.register(event.getDispatcher());
+    }
 }

@@ -1,296 +1,234 @@
 package ru.will0376.cases.model;
 
-import net.minecraft.client.model.ModelBase;
-import net.minecraft.client.model.ModelRenderer;
-import net.minecraft.client.renderer.RenderHelper;
-import net.minecraft.entity.Entity;
-import org.lwjgl.opengl.GL11;
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import net.minecraft.client.model.geom.ModelPart;
+import net.minecraft.client.model.geom.PartPose;
+import net.minecraft.client.model.geom.builders.*;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.api.distmarker.OnlyIn;
 
-public class ModelGuiCase extends ModelBase {
-	ModelRenderer Fence;
-	ModelRenderer Fence1;
-	ModelRenderer Fence2;
-	ModelRenderer Fence3;
-	ModelRenderer Fence4;
-	ModelRenderer Fence5;
-	ModelRenderer Fence6;
-	ModelRenderer Fence7;
-	ModelRenderer Fence8;
-	ModelRenderer Fence9;
-	ModelRenderer Fence10;
-	ModelRenderer Fence11;
-	ModelRenderer Fence12;
-	ModelRenderer Back;
-	ModelRenderer Back1;
-	ModelRenderer Back2;
-	ModelRenderer Back3;
-	ModelRenderer Back4;
-	ModelRenderer Stay;
-	ModelRenderer Stay1;
-	ModelRenderer Block;
-
-	public ModelGuiCase() {
-		this(0.0F);
-	}
-
-	public ModelGuiCase(float par1) {
-		this.Fence = new ModelRenderer(this, 0, 0);
-		this.Fence.setTextureSize(128, 128);
-		this.Fence.addBox(-0.5F, -0.5F, -16.0F, 1, 1, 32);
-		this.Fence.setRotationPoint(0.0F, 23.5F, 0.0F);
-		this.Fence1 = new ModelRenderer(this, 0, 0);
-		this.Fence1.setTextureSize(128, 128);
-		this.Fence1.addBox(-0.5F, -0.5F, -16.0F, 1, 1, 32);
-		this.Fence1.setRotationPoint(0.0F, 20.5F, 0.0F);
-		this.Fence2 = new ModelRenderer(this, 0, 0);
-		this.Fence2.setTextureSize(128, 128);
-		this.Fence2.addBox(-0.5F, -0.5F, -16.0F, 1, 1, 32);
-		this.Fence2.setRotationPoint(0.0F, 17.5F, 0.0F);
-		this.Fence3 = new ModelRenderer(this, 0, 0);
-		this.Fence3.setTextureSize(128, 128);
-		this.Fence3.addBox(-0.5F, -0.5F, -16.0F, 1, 1, 32);
-		this.Fence3.setRotationPoint(0.0F, 14.5F, 0.0F);
-		this.Fence4 = new ModelRenderer(this, 0, 0);
-		this.Fence4.setTextureSize(128, 128);
-		this.Fence4.addBox(-0.5F, -0.5F, -16.0F, 1, 1, 32);
-		this.Fence4.setRotationPoint(0.0F, 11.5F, 0.0F);
-		this.Fence5 = new ModelRenderer(this, 0, 0);
-		this.Fence5.setTextureSize(128, 128);
-		this.Fence5.addBox(-0.5F, -0.5F, -16.0F, 1, 1, 32);
-		this.Fence5.setRotationPoint(0.0F, 8.5F, 0.0F);
-		this.Fence6 = new ModelRenderer(this, 17, 17);
-		this.Fence6.setTextureSize(128, 128);
-		this.Fence6.addBox(-0.5F, -0.5F, -7.5F, 1, 1, 15);
-		this.Fence6.setRotationPoint(-0.13F, 16.5F, -15.5F);
-		this.Fence7 = new ModelRenderer(this, 17, 17);
-		this.Fence7.setTextureSize(128, 128);
-		this.Fence7.addBox(-0.5F, -0.5F, -7.5F, 1, 1, 15);
-		this.Fence7.setRotationPoint(-0.13F, 16.5F, 15.5F);
-		this.Fence8 = new ModelRenderer(this, 17, 17);
-		this.Fence8.setTextureSize(128, 128);
-		this.Fence8.addBox(-0.5F, -0.5F, -7.5F, 1, 1, 15);
-		this.Fence8.setRotationPoint(-0.13F, 16.5F, 0.0F);
-		this.Fence9 = new ModelRenderer(this, 17, 17);
-		this.Fence9.setTextureSize(128, 128);
-		this.Fence9.addBox(-0.5F, -0.5F, -7.5F, 1, 1, 15);
-		this.Fence9.setRotationPoint(-0.13F, 16.5F, 11.0F);
-		this.Fence10 = new ModelRenderer(this, 17, 17);
-		this.Fence10.setTextureSize(128, 128);
-		this.Fence10.addBox(-0.5F, -0.5F, -7.5F, 1, 1, 15);
-		this.Fence10.setRotationPoint(-0.13F, 16.5F, 5.0F);
-		this.Fence11 = new ModelRenderer(this, 17, 17);
-		this.Fence11.setTextureSize(128, 128);
-		this.Fence11.addBox(-0.5F, -0.5F, -7.5F, 1, 1, 15);
-		this.Fence11.setRotationPoint(-0.13F, 16.5F, -11.0F);
-		this.Fence12 = new ModelRenderer(this, 17, 17);
-		this.Fence12.setTextureSize(128, 128);
-		this.Fence12.addBox(-0.5F, -0.5F, -7.5F, 1, 1, 15);
-		this.Fence12.setRotationPoint(-0.13F, 16.5F, -5.0F);
-		this.Back = new ModelRenderer(this, 0, 33);
-		this.Back.setTextureSize(128, 128);
-		this.Back.addBox(-0.5F, -8.0F, -16.0F, 1, 16, 32);
-		this.Back.setRotationPoint(-17.0F, 16.0F, 0.0F);
-		this.Back1 = new ModelRenderer(this, 0, 33);
-		this.Back1.setTextureSize(128, 128);
-		this.Back1.addBox(-0.5F, -8.0F, -16.0F, 1, 16, 32);
-		this.Back1.setRotationPoint(-8.5F, 23.5F, 0.0F);
-		this.Back2 = new ModelRenderer(this, 0, 33);
-		this.Back2.setTextureSize(128, 128);
-		this.Back2.addBox(-0.5F, -8.0F, -16.0F, 1, 16, 32);
-		this.Back2.setRotationPoint(-8.5F, 8.5F, 0.0F);
-		this.Back3 = new ModelRenderer(this, 15, 64);
-		this.Back3.setTextureSize(128, 128);
-		this.Back3.addBox(-8.0F, -8.0F, -0.5F, 16, 16, 1);
-		this.Back3.setRotationPoint(-8.5F, 16.36F, -15.5F);
-		this.Back4 = new ModelRenderer(this, 15, 64);
-		this.Back4.setTextureSize(128, 128);
-		this.Back4.addBox(-8.0F, -8.0F, -0.5F, 16, 16, 1);
-		this.Back4.setRotationPoint(-8.5F, 16.36F, 15.5F);
-		this.Stay = new ModelRenderer(this, 35, 0);
-		this.Stay.setTextureSize(128, 128);
-		this.Stay.addBox(-3.0F, -0.5F, -11.0F, 6, 1, 22);
-		this.Stay.setRotationPoint(-9.0F, 18.0F, 0.6217537F);
-		this.Stay1 = new ModelRenderer(this, 71, 4);
-		this.Stay1.setTextureSize(128, 128);
-		this.Stay1.addBox(-1.0F, -3.5F, -4.5F, 2, 7, 9);
-		this.Stay1.setRotationPoint(-8.291135F, 22.32676F, 0.6217537F);
-		this.Block = new ModelRenderer(this, 0, 0);
-		this.Block.setTextureSize(128, 128);
-		this.Block.addBox(-0.5F, -2.0F, -1.5F, 1, 4, 3);
-		this.Block.setRotationPoint(-3.0F, 6.0F, -11.0F);
-	}
-
-	public void render(Entity par1Entity, float par2, float par3, float par4, float par5, float par6, float par7) {
-		this.Fence.rotateAngleX = 0.0F;
-		this.Fence.rotateAngleY = 0.0F;
-		this.Fence.rotateAngleZ = 0.0F;
-		this.Fence.renderWithRotation(par7);
-		this.Fence1.rotateAngleX = 0.0F;
-		this.Fence1.rotateAngleY = 0.0F;
-		this.Fence1.rotateAngleZ = 0.0F;
-		this.Fence1.renderWithRotation(par7);
-		this.Fence2.rotateAngleX = 0.0F;
-		this.Fence2.rotateAngleY = 0.0F;
-		this.Fence2.rotateAngleZ = 0.0F;
-		this.Fence2.renderWithRotation(par7);
-		this.Fence3.rotateAngleX = 0.0F;
-		this.Fence3.rotateAngleY = 0.0F;
-		this.Fence3.rotateAngleZ = 0.0F;
-		this.Fence3.renderWithRotation(par7);
-		this.Fence4.rotateAngleX = 0.0F;
-		this.Fence4.rotateAngleY = 0.0F;
-		this.Fence4.rotateAngleZ = 0.0F;
-		this.Fence4.renderWithRotation(par7);
-		this.Fence5.rotateAngleX = 0.0F;
-		this.Fence5.rotateAngleY = 0.0F;
-		this.Fence5.rotateAngleZ = 0.0F;
-		this.Fence5.renderWithRotation(par7);
-		this.Fence6.rotateAngleX = -1.570796F;
-		this.Fence6.rotateAngleY = 0.0F;
-		this.Fence6.rotateAngleZ = 0.0F;
-		this.Fence6.renderWithRotation(par7);
-		this.Fence7.rotateAngleX = -1.570796F;
-		this.Fence7.rotateAngleY = 0.0F;
-		this.Fence7.rotateAngleZ = 0.0F;
-		this.Fence7.renderWithRotation(par7);
-		this.Fence8.rotateAngleX = -1.570796F;
-		this.Fence8.rotateAngleY = 0.0F;
-		this.Fence8.rotateAngleZ = 0.0F;
-		this.Fence8.renderWithRotation(par7);
-		this.Fence9.rotateAngleX = -1.570796F;
-		this.Fence9.rotateAngleY = 0.0F;
-		this.Fence9.rotateAngleZ = 0.0F;
-		this.Fence9.renderWithRotation(par7);
-		this.Fence10.rotateAngleX = -1.570796F;
-		this.Fence10.rotateAngleY = 0.0F;
-		this.Fence10.rotateAngleZ = 0.0F;
-		this.Fence10.renderWithRotation(par7);
-		this.Fence11.rotateAngleX = -1.570796F;
-		this.Fence11.rotateAngleY = 0.0F;
-		this.Fence11.rotateAngleZ = 0.0F;
-		this.Fence11.renderWithRotation(par7);
-		this.Fence12.rotateAngleX = -1.570796F;
-		this.Fence12.rotateAngleY = 0.0F;
-		this.Fence12.rotateAngleZ = 0.0F;
-		this.Fence12.renderWithRotation(par7);
-		this.Back.rotateAngleX = 0.0F;
-		this.Back.rotateAngleY = 0.0F;
-		this.Back.rotateAngleZ = 0.0F;
-		this.Back.renderWithRotation(par7);
-		this.Back1.rotateAngleX = 0.0F;
-		this.Back1.rotateAngleY = 0.0F;
-		this.Back1.rotateAngleZ = -1.570796F;
-		this.Back1.renderWithRotation(par7);
-		this.Back2.rotateAngleX = 0.0F;
-		this.Back2.rotateAngleY = 0.0F;
-		this.Back2.rotateAngleZ = 1.570796F;
-		this.Back2.renderWithRotation(par7);
-		this.Back3.rotateAngleX = 0.0F;
-		this.Back3.rotateAngleY = 0.0F;
-		this.Back3.rotateAngleZ = -1.570796F;
-		this.Back3.renderWithRotation(par7);
-		this.Back4.rotateAngleX = 0.0F;
-		this.Back4.rotateAngleY = 3.141593F;
-		this.Back4.rotateAngleZ = -1.570796F;
-		this.Back4.renderWithRotation(par7);
-		this.Stay.rotateAngleX = 0.0F;
-		this.Stay.rotateAngleY = 0.0F;
-		this.Stay.rotateAngleZ = 0.3157104F;
-		this.Stay.renderWithRotation(par7);
-		this.Stay1.rotateAngleX = 0.0F;
-		this.Stay1.rotateAngleY = 0.0F;
-		this.Stay1.rotateAngleZ = 0.0F;
-		this.Stay1.renderWithRotation(par7);
-		this.Block.rotateAngleX = 0.0F;
-		this.Block.rotateAngleY = 0.0F;
-		this.Block.rotateAngleZ = 0.0F;
-		this.Block.renderWithRotation(par7);
-	}
-
-	public void renderModel(float par7, float fencePos, float numPos) {
-		GL11.glPushMatrix();
-		GL11.glTranslatef(0.0F, fencePos, 0.0F);
-		this.Fence.rotateAngleX = 0.0F;
-		this.Fence.rotateAngleY = 0.0F;
-		this.Fence.rotateAngleZ = 0.0F;
-		this.Fence.renderWithRotation(par7);
-		this.Fence1.rotateAngleX = 0.0F;
-		this.Fence1.rotateAngleY = 0.0F;
-		this.Fence1.rotateAngleZ = 0.0F;
-		this.Fence1.renderWithRotation(par7);
-		this.Fence2.rotateAngleX = 0.0F;
-		this.Fence2.rotateAngleY = 0.0F;
-		this.Fence2.rotateAngleZ = 0.0F;
-		this.Fence2.renderWithRotation(par7);
-		this.Fence3.rotateAngleX = 0.0F;
-		this.Fence3.rotateAngleY = 0.0F;
-		this.Fence3.rotateAngleZ = 0.0F;
-		this.Fence3.renderWithRotation(par7);
-		this.Fence4.rotateAngleX = 0.0F;
-		this.Fence4.rotateAngleY = 0.0F;
-		this.Fence4.rotateAngleZ = 0.0F;
-		this.Fence4.renderWithRotation(par7);
-		this.Fence5.rotateAngleX = 0.0F;
-		this.Fence5.rotateAngleY = 0.0F;
-		this.Fence5.rotateAngleZ = 0.0F;
-		this.Fence5.renderWithRotation(par7);
-		this.Fence6.rotateAngleX = -1.570796F;
-		this.Fence6.rotateAngleY = 0.0F;
-		this.Fence6.rotateAngleZ = 0.0F;
-		this.Fence6.renderWithRotation(par7);
-		this.Fence7.rotateAngleX = -1.570796F;
-		this.Fence7.rotateAngleY = 0.0F;
-		this.Fence7.rotateAngleZ = 0.0F;
-		this.Fence7.renderWithRotation(par7);
-		this.Fence8.rotateAngleX = -1.570796F;
-		this.Fence8.rotateAngleY = 0.0F;
-		this.Fence8.rotateAngleZ = 0.0F;
-		this.Fence8.renderWithRotation(par7);
-		this.Fence9.rotateAngleX = -1.570796F;
-		this.Fence9.rotateAngleY = 0.0F;
-		this.Fence9.rotateAngleZ = 0.0F;
-		this.Fence9.renderWithRotation(par7);
-		this.Fence10.rotateAngleX = -1.570796F;
-		this.Fence10.rotateAngleY = 0.0F;
-		this.Fence10.rotateAngleZ = 0.0F;
-		this.Fence10.renderWithRotation(par7);
-		this.Fence11.rotateAngleX = -1.570796F;
-		this.Fence11.rotateAngleY = 0.0F;
-		this.Fence11.rotateAngleZ = 0.0F;
-		this.Fence11.renderWithRotation(par7);
-		this.Fence12.rotateAngleX = -1.570796F;
-		this.Fence12.rotateAngleY = 0.0F;
-		this.Fence12.rotateAngleZ = 0.0F;
-		this.Fence12.renderWithRotation(par7);
-		GL11.glPopMatrix();
-		this.Back.rotateAngleX = 0.0F;
-		this.Back.rotateAngleY = 0.0F;
-		this.Back.rotateAngleZ = 0.0F;
-		this.Back.renderWithRotation(par7);
-		RenderHelper.enableGUIStandardItemLighting();
-		this.Back1.rotateAngleX = 0.0F;
-		this.Back1.rotateAngleY = 0.0F;
-		this.Back1.rotateAngleZ = -1.570796F;
-		this.Back1.renderWithRotation(par7);
-		this.Back2.rotateAngleX = 0.0F;
-		this.Back2.rotateAngleY = 0.0F;
-		this.Back2.rotateAngleZ = 1.570796F;
-		this.Back2.renderWithRotation(par7);
-		this.Back3.rotateAngleX = 0.0F;
-		this.Back3.rotateAngleY = 0.0F;
-		this.Back3.rotateAngleZ = -1.570796F;
-		this.Back3.renderWithRotation(par7);
-		this.Back4.rotateAngleX = 0.0F;
-		this.Back4.rotateAngleY = 3.141593F;
-		this.Back4.rotateAngleZ = -1.570796F;
-		this.Back4.renderWithRotation(par7);
-		RenderHelper.disableStandardItemLighting();
-		GL11.glPushMatrix();
-		GL11.glTranslatef(0.0F, numPos, 0.0F);
-		this.Block.rotateAngleX = 0.0F;
-		this.Block.rotateAngleY = 0.0F;
-		this.Block.rotateAngleZ = 0.0F;
-		this.Block.renderWithRotation(par7);
-		GL11.glPopMatrix();
-	}
+@OnlyIn(Dist.CLIENT)
+public class ModelGuiCase {
+    private final ModelPart fence;
+    private final ModelPart fence1;
+    private final ModelPart fence2;
+    private final ModelPart fence3;
+    private final ModelPart fence4;
+    private final ModelPart fence5;
+    private final ModelPart fence6;
+    private final ModelPart fence7;
+    private final ModelPart fence8;
+    private final ModelPart fence9;
+    private final ModelPart fence10;
+    private final ModelPart fence11;
+    private final ModelPart fence12;
+    private final ModelPart back;
+    private final ModelPart back1;
+    private final ModelPart back2;
+    private final ModelPart back3;
+    private final ModelPart back4;
+    private final ModelPart stay;
+    private final ModelPart stay1;
+    private final ModelPart block;
+    
+    public ModelGuiCase(ModelPart root) {
+        this.fence = root.getChild("fence");
+        this.fence1 = root.getChild("fence1");
+        this.fence2 = root.getChild("fence2");
+        this.fence3 = root.getChild("fence3");
+        this.fence4 = root.getChild("fence4");
+        this.fence5 = root.getChild("fence5");
+        this.fence6 = root.getChild("fence6");
+        this.fence7 = root.getChild("fence7");
+        this.fence8 = root.getChild("fence8");
+        this.fence9 = root.getChild("fence9");
+        this.fence10 = root.getChild("fence10");
+        this.fence11 = root.getChild("fence11");
+        this.fence12 = root.getChild("fence12");
+        this.back = root.getChild("back");
+        this.back1 = root.getChild("back1");
+        this.back2 = root.getChild("back2");
+        this.back3 = root.getChild("back3");
+        this.back4 = root.getChild("back4");
+        this.stay = root.getChild("stay");
+        this.stay1 = root.getChild("stay1");
+        this.block = root.getChild("block");
+    }
+    
+    public static LayerDefinition createBodyLayer() {
+        MeshDefinition meshdefinition = new MeshDefinition();
+        PartDefinition partdefinition = meshdefinition.getRoot();
+        
+        // Horizontal fences
+        partdefinition.addOrReplaceChild("fence",
+            CubeListBuilder.create()
+                .texOffs(0, 0)
+                .addBox(-0.5F, -0.5F, -16.0F, 1, 1, 32),
+            PartPose.offset(0.0F, 23.5F, 0.0F));
+        
+        partdefinition.addOrReplaceChild("fence1",
+            CubeListBuilder.create()
+                .texOffs(0, 0)
+                .addBox(-0.5F, -0.5F, -16.0F, 1, 1, 32),
+            PartPose.offset(0.0F, 20.5F, 0.0F));
+        
+        partdefinition.addOrReplaceChild("fence2",
+            CubeListBuilder.create()
+                .texOffs(0, 0)
+                .addBox(-0.5F, -0.5F, -16.0F, 1, 1, 32),
+            PartPose.offset(0.0F, 17.5F, 0.0F));
+        
+        partdefinition.addOrReplaceChild("fence3",
+            CubeListBuilder.create()
+                .texOffs(0, 0)
+                .addBox(-0.5F, -0.5F, -16.0F, 1, 1, 32),
+            PartPose.offset(0.0F, 14.5F, 0.0F));
+        
+        partdefinition.addOrReplaceChild("fence4",
+            CubeListBuilder.create()
+                .texOffs(0, 0)
+                .addBox(-0.5F, -0.5F, -16.0F, 1, 1, 32),
+            PartPose.offset(0.0F, 11.5F, 0.0F));
+        
+        partdefinition.addOrReplaceChild("fence5",
+            CubeListBuilder.create()
+                .texOffs(0, 0)
+                .addBox(-0.5F, -0.5F, -16.0F, 1, 1, 32),
+            PartPose.offset(0.0F, 8.5F, 0.0F));
+        
+        // Vertical fences
+        partdefinition.addOrReplaceChild("fence6",
+            CubeListBuilder.create()
+                .texOffs(17, 17)
+                .addBox(-0.5F, -0.5F, -7.5F, 1, 1, 15),
+            PartPose.offsetAndRotation(-0.13F, 16.5F, -15.5F, -1.5708F, 0.0F, 0.0F));
+        
+        partdefinition.addOrReplaceChild("fence7",
+            CubeListBuilder.create()
+                .texOffs(17, 17)
+                .addBox(-0.5F, -0.5F, -7.5F, 1, 1, 15),
+            PartPose.offsetAndRotation(-0.13F, 16.5F, 15.5F, -1.5708F, 0.0F, 0.0F));
+        
+        partdefinition.addOrReplaceChild("fence8",
+            CubeListBuilder.create()
+                .texOffs(17, 17)
+                .addBox(-0.5F, -0.5F, -7.5F, 1, 1, 15),
+            PartPose.offsetAndRotation(-0.13F, 16.5F, 0.0F, -1.5708F, 0.0F, 0.0F));
+        
+        partdefinition.addOrReplaceChild("fence9",
+            CubeListBuilder.create()
+                .texOffs(17, 17)
+                .addBox(-0.5F, -0.5F, -7.5F, 1, 1, 15),
+            PartPose.offsetAndRotation(-0.13F, 16.5F, 11.0F, -1.5708F, 0.0F, 0.0F));
+        
+        partdefinition.addOrReplaceChild("fence10",
+            CubeListBuilder.create()
+                .texOffs(17, 17)
+                .addBox(-0.5F, -0.5F, -7.5F, 1, 1, 15),
+            PartPose.offsetAndRotation(-0.13F, 16.5F, 5.0F, -1.5708F, 0.0F, 0.0F));
+        
+        partdefinition.addOrReplaceChild("fence11",
+            CubeListBuilder.create()
+                .texOffs(17, 17)
+                .addBox(-0.5F, -0.5F, -7.5F, 1, 1, 15),
+            PartPose.offsetAndRotation(-0.13F, 16.5F, -11.0F, -1.5708F, 0.0F, 0.0F));
+        
+        partdefinition.addOrReplaceChild("fence12",
+            CubeListBuilder.create()
+                .texOffs(17, 17)
+                .addBox(-0.5F, -0.5F, -7.5F, 1, 1, 15),
+            PartPose.offsetAndRotation(-0.13F, 16.5F, -5.0F, -1.5708F, 0.0F, 0.0F));
+        
+        // Back panels
+        partdefinition.addOrReplaceChild("back",
+            CubeListBuilder.create()
+                .texOffs(0, 33)
+                .addBox(-0.5F, -8.0F, -16.0F, 1, 16, 32),
+            PartPose.offset(-17.0F, 16.0F, 0.0F));
+        
+        partdefinition.addOrReplaceChild("back1",
+            CubeListBuilder.create()
+                .texOffs(0, 33)
+                .addBox(-0.5F, -8.0F, -16.0F, 1, 16, 32),
+            PartPose.offsetAndRotation(-8.5F, 23.5F, 0.0F, 0.0F, 0.0F, -1.5708F));
+        
+        partdefinition.addOrReplaceChild("back2",
+            CubeListBuilder.create()
+                .texOffs(0, 33)
+                .addBox(-0.5F, -8.0F, -16.0F, 1, 16, 32),
+            PartPose.offsetAndRotation(-8.5F, 8.5F, 0.0F, 0.0F, 0.0F, 1.5708F));
+        
+        partdefinition.addOrReplaceChild("back3",
+            CubeListBuilder.create()
+                .texOffs(15, 64)
+                .addBox(-8.0F, -8.0F, -0.5F, 16, 16, 1),
+            PartPose.offsetAndRotation(-8.5F, 16.36F, -15.5F, 0.0F, 0.0F, -1.5708F));
+        
+        partdefinition.addOrReplaceChild("back4",
+            CubeListBuilder.create()
+                .texOffs(15, 64)
+                .addBox(-8.0F, -8.0F, -0.5F, 16, 16, 1),
+            PartPose.offsetAndRotation(-8.5F, 16.36F, 15.5F, 0.0F, 3.1416F, -1.5708F));
+        
+        // Stay/support
+        partdefinition.addOrReplaceChild("stay",
+            CubeListBuilder.create()
+                .texOffs(35, 0)
+                .addBox(-3.0F, -0.5F, -11.0F, 6, 1, 22),
+            PartPose.offsetAndRotation(-9.0F, 18.0F, 0.6217537F, 0.0F, 0.0F, 0.3157F));
+        
+        partdefinition.addOrReplaceChild("stay1",
+            CubeListBuilder.create()
+                .texOffs(71, 4)
+                .addBox(-1.0F, -3.5F, -4.5F, 2, 7, 9),
+            PartPose.offset(-8.291135F, 22.32676F, 0.6217537F));
+        
+        // Block (number indicator)
+        partdefinition.addOrReplaceChild("block",
+            CubeListBuilder.create()
+                .texOffs(0, 0)
+                .addBox(-0.5F, -2.0F, -1.5F, 1, 4, 3),
+            PartPose.offset(-3.0F, 6.0F, -11.0F));
+        
+        return LayerDefinition.create(meshdefinition, 128, 128);
+    }
+    
+    public void renderToBuffer(PoseStack poseStack, VertexConsumer buffer, int packedLight, int packedOverlay,
+                               float fenceOffset, float numOffset) {
+        // Render fences with offset
+        poseStack.pushPose();
+        poseStack.translate(0.0F, fenceOffset, 0.0F);
+        this.fence.render(poseStack, buffer, packedLight, packedOverlay);
+        this.fence1.render(poseStack, buffer, packedLight, packedOverlay);
+        this.fence2.render(poseStack, buffer, packedLight, packedOverlay);
+        this.fence3.render(poseStack, buffer, packedLight, packedOverlay);
+        this.fence4.render(poseStack, buffer, packedLight, packedOverlay);
+        this.fence5.render(poseStack, buffer, packedLight, packedOverlay);
+        this.fence6.render(poseStack, buffer, packedLight, packedOverlay);
+        this.fence7.render(poseStack, buffer, packedLight, packedOverlay);
+        this.fence8.render(poseStack, buffer, packedLight, packedOverlay);
+        this.fence9.render(poseStack, buffer, packedLight, packedOverlay);
+        this.fence10.render(poseStack, buffer, packedLight, packedOverlay);
+        this.fence11.render(poseStack, buffer, packedLight, packedOverlay);
+        this.fence12.render(poseStack, buffer, packedLight, packedOverlay);
+        poseStack.popPose();
+        
+        // Render back panels
+        this.back.render(poseStack, buffer, packedLight, packedOverlay);
+        this.back1.render(poseStack, buffer, packedLight, packedOverlay);
+        this.back2.render(poseStack, buffer, packedLight, packedOverlay);
+        this.back3.render(poseStack, buffer, packedLight, packedOverlay);
+        this.back4.render(poseStack, buffer, packedLight, packedOverlay);
+        
+        // Render stay (support)
+        this.stay.render(poseStack, buffer, packedLight, packedOverlay);
+        this.stay1.render(poseStack, buffer, packedLight, packedOverlay);
+        
+        // Render number block with offset
+        poseStack.pushPose();
+        poseStack.translate(0.0F, numOffset, 0.0F);
+        this.block.render(poseStack, buffer, packedLight, packedOverlay);
+        poseStack.popPose();
+    }
 }
